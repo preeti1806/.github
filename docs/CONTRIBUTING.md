@@ -1,80 +1,52 @@
-# Contributing
+# How we work
 
-We're a small team finding our footing. These guidelines exist to make collaboration easier as we grow — not to add overhead. Follow the spirit more than the letter, and improve them as we go.
-
----
-
-## How we work with branches
+## Branches
 
 ```
-main          ← what's live in production
-  └── dev     ← what we're testing before it goes live
-        └── feature/your-feature
-        └── fix/bug-description
+main   ← production (live)
+dev    ← what's being worked on / tested
 ```
 
-The idea is simple: work on your own branch, open a PR into `dev`, and we review before it goes live. This makes it easy to see what's changing and roll back if something breaks.
-
-| Branch | Purpose |
-|---|---|
-| `main` | Production — stable code only |
-| `dev` | Staging — where we test before releasing |
-| `feature/*` | New work |
-| `fix/*` | Bug fixes |
-| `hotfix/*` | Urgent production fix — goes straight to `main` |
-
----
-
-## Day-to-day flow
+Work on a branch off `dev`, open a PR when ready, merge into `dev`. When `dev` is stable, PR it into `main` to deploy.
 
 ```bash
-# Start from the latest dev
 git checkout dev
 git pull origin dev
+git checkout -b feature/your-work
 
-# Create your branch
-git checkout -b feature/payment-export
+# ... make changes ...
 
-# Work, commit as you go
 git add .
-git commit -m "feat: add CSV export to payment history"
-
-# Push and open a PR into dev
-git push origin feature/payment-export
+git commit -m "feat: describe what you did"
+git push origin feature/your-work
 ```
 
-Try to keep branches short-lived — smaller PRs are much easier to review than large ones.
+Branch names: `feature/`, `fix/`, `hotfix/`
 
----
-
-## Commit messages
-
-A simple format that makes the history readable:
+## Commits
 
 ```
-feat: add user invite flow
-fix: correct tax rounding on invoices
-chore: update dependencies
-docs: add API auth guide
+feat: add something new
+fix: correct a bug
+chore: update deps or config
 ```
 
-Just pick the closest type and describe what you did. Don't overthink it.
+Keep it short and descriptive — future you will thank present you.
 
----
+## PRs
 
-## Pull requests
+Even working solo, a PR into `dev` (and eventually `main`) is worth it — it creates a record of what changed and why, and makes it easy to roll back.
 
-- Open a PR when your work is ready for a second pair of eyes
-- Request a reviewer — even a quick look helps catch things
-- The PR template has a short checklist; fill in what's relevant
-- After merging, delete the branch to keep things tidy
+## Hotfix
 
-Code review is about improving the work together, not gatekeeping. Comments should be helpful and specific. If something is minor, prefix it with `nit:` so the author knows it's not a blocker.
+If something breaks in production:
 
----
+```bash
+git checkout main
+git pull origin main
+git checkout -b hotfix/description
+# fix it
+git push origin hotfix/description
+```
 
-## What to avoid
-
-- Avoid pushing directly to `main` or `dev` — branch protection is there to help, not to get in the way
-- Don't commit `.env` files or credentials — use `.env.example` to document what's needed
-- If something breaks, raise it quickly — we'd all rather know early
+Open PRs into both `main` and `dev`.
