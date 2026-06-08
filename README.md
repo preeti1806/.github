@@ -4,5 +4,6 @@
 
 ## Docs
 
-- [Contributing & git workflow](docs/CONTRIBUTING.md)
-- [Security](docs/SECURITY.md)
+- [Git workflow](docs/GIT_WORKFLOW.md) — branch strategy, environments, day-to-day flow
+- [Contributing](docs/CONTRIBUTING.md) — commits, PRs, branch naming
+- [Security](docs/SECURITY.md) — secrets and credentials
