@@ -1,8 +1,10 @@
 # Git Workflow
 
-## The problem this solves
+## Why this exists
 
-Without a shared workflow, code lives on individual machines, changes go live without review, and tracking who changed what becomes impossible as the team grows. This workflow ensures every change is visible, reversible, and reviewed before it reaches production.
+When it's just one person, keeping everything on a local machine or deploying directly works fine. As the team grows, it gets harder to track what changed, why it changed, and whether it's safe to go live. This workflow solves that without adding much overhead.
+
+The core idea: **all changes go through branches and PRs**, so every change is visible and reversible before it hits production.
 
 ---
 
@@ -13,61 +15,60 @@ main  ──────────────────────►  Pro
   │
   └── dev  ────────────────►  Staging (test before live)
         │
-        ├── feature/xyz     ─►  Developer's local machine
-        ├── fix/xyz         ─►  Developer's local machine
+        ├── feature/xyz     ─►  Your local machine
+        ├── fix/xyz         ─►  Your local machine
         └── hotfix/xyz      ─►  Emergency only → goes to main
 ```
 
-**Rule:** Code only moves up this chain via a Pull Request. Nobody pushes to `main` or `dev` directly.
+Code moves up this chain via a Pull Request. That's it.
 
 ---
 
 ## Setting up a new repo
 
-Every new repository must:
+Every repo should have:
 
-1. Have `main` and `dev` branches
-2. Have branch protection rules on both (see below)
-3. Have a `.env.example` committed (never `.env`)
-4. Have a `.gitignore` appropriate for the language
+1. A `main` branch (production) and a `dev` branch (staging)
+2. Branch protection on both — require at least 1 PR approval before merging
+3. A `.gitignore` suited to the language
+4. A `.env.example` documenting required environment variables (never commit `.env`)
 
-### Branch protection settings (apply to both `main` and `dev`)
+### Enabling branch protection
 
 GitHub → Repo → Settings → Branches → Add rule:
 
-- Branch name pattern: `main` (repeat for `dev`)
+- Branch name: `main` (repeat for `dev`)
 - ✅ Require a pull request before merging
-- ✅ Require approvals: **1**
-- ✅ Dismiss stale pull request approvals when new commits are pushed
-- ✅ Require status checks to pass before merging (add CI checks here when set up)
-- ✅ Include administrators (no one bypasses the rules)
+- ✅ Require 1 approval
+- ✅ Dismiss stale approvals when new commits are pushed
 - ✅ Do not allow force pushes
 
 ---
 
-## Developer workflow (day to day)
+## Everyday workflow
 
-### Starting a new piece of work
+### Starting new work
 
 ```bash
-# Make sure you're on the latest dev
+# Get the latest from dev
 git checkout dev
 git pull origin dev
 
-# Create your branch — name it clearly
+# Create your branch
 git checkout -b feature/add-export-to-csv
 ```
 
-Branch naming:
+Branch names:
 - `feature/` — new functionality
 - `fix/` — bug fix
-- `hotfix/` — emergency production fix
+- `hotfix/` — urgent production fix
 - `chore/` — dependency updates, config changes
 
 ### While working
 
+Commit regularly rather than all at once at the end:
+
 ```bash
-# Commit small and often — don't wait until it's all done
 git add .
 git commit -m "feat: scaffold export service"
 
@@ -78,13 +79,12 @@ git commit -m "feat: write CSV rows from payment records"
 ### Ready to merge
 
 ```bash
-# Pull latest dev in case others merged while you worked
-git checkout dev
-git pull origin dev
+# Pull latest dev to catch any conflicts before the PR
+git checkout dev && git pull origin dev
 git checkout feature/add-export-to-csv
-git merge dev   # resolve any conflicts here
+git merge dev
 
-# Push and open PR
+# Push and open your PR
 git push origin feature/add-export-to-csv
 ```
 
@@ -92,71 +92,60 @@ Open PR on GitHub: `feature/add-export-to-csv → dev`
 
 ---
 
-## Hotfix (production emergency)
+## Hotfix (urgent production issue)
 
-A hotfix is the only time you branch from `main` instead of `dev`.
+A hotfix is the only time you branch from `main` rather than `dev`:
 
 ```bash
 git checkout main
 git pull origin main
 git checkout -b hotfix/fix-payment-crash
 
-# make the fix, commit it
+# fix it, commit
 git push origin hotfix/fix-payment-crash
 ```
 
-Open **two** PRs:
-1. `hotfix/fix-payment-crash → main`
-2. `hotfix/fix-payment-crash → dev`
-
-Merge `main` first, then `dev`.
+Open two PRs: one into `main`, one into `dev`. Merge `main` first.
 
 ---
 
 ## Releasing to production
 
-```
-dev → (PR + review) → main → deploy
-```
+When `dev` is stable and ready:
 
-When `dev` is stable and ready to go live:
 1. Open a PR: `dev → main`
-2. Get it reviewed (even if it's just a sanity check)
+2. Get it reviewed
 3. Merge
-4. Tag the release: `git tag v1.2.0` and push the tag
+4. Optionally tag the release: `git tag v1.2.0 && git push --tags`
 5. Deploy from `main`
 
 ---
 
-## Common mistakes to avoid
-
-| Mistake | Consequence | Fix |
-|---|---|---|
-| Committing directly to `main` | Untested code goes live | Branch protection prevents this |
-| Long-lived feature branches | Merge conflicts pile up | Merge `dev` into your branch daily |
-| Committing `.env` files | Secrets exposed | Add to `.gitignore` before first commit |
-| Giant PRs | Impossible to review | Open a PR early as a draft, merge small |
-| Not pulling before branching | Work based on stale code | Always `git pull` before creating a branch |
-
----
-
-## Useful git commands
+## Handy commands
 
 ```bash
-# See what branch you're on and what's changed
+# See what's changed
 git status
 
-# See recent history
+# Recent history
 git log --oneline -10
 
-# Undo last commit but keep the changes
+# Undo last commit but keep your changes
 git reset --soft HEAD~1
 
-# See difference before committing
-git diff
-
-# Pull latest without losing local changes
+# Temporarily set aside changes to pull latest
 git stash
 git pull
 git stash pop
 ```
+
+---
+
+## Common pitfalls
+
+| Situation | What to do |
+|---|---|
+| Branch has diverged from dev | `git merge dev` in your branch before opening the PR |
+| Accidentally committed `.env` | Remove it, rotate the secrets, force-push the branch (before merging) |
+| PR is getting very large | Consider splitting or opening it as a draft early for feedback |
+| Not sure if something is ready | Open a draft PR and ask for a look — no need to wait until it's perfect |

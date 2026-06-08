@@ -1,20 +1,24 @@
 # pay2day-uk
 
-Internal engineering standards and defaults for all repositories in this organisation.
+Engineering guidelines and defaults for all repositories in this organisation.
 
-> **This repository must be set to Private** in organisation settings so external users cannot view these documents.
-> Org settings → Member privileges → (ensure `.github` repo visibility is Private)
+> **Keep this repository Private** so only org members can access these docs.
+> GitHub → Organisation Settings → Change repository visibility → Private
 
-## What lives here
+---
 
-| File / Folder | Purpose |
-|---|---|
-| `CONTRIBUTING.md` | Git workflow, branch naming, PR process |
-| `SECURITY.md` | How to report vulnerabilities |
-| `CODE_OF_CONDUCT.md` | Team behaviour expectations |
-| `CODEOWNERS` | Default reviewers per file type |
-| `.github/PULL_REQUEST_TEMPLATE.md` | PR checklist applied to every repo |
-| `.github/ISSUE_TEMPLATE/` | Bug and feature request templates |
-| `docs/GIT_WORKFLOW.md` | Full branching strategy and environment guide |
+## Docs
 
-Files in this repo automatically apply as defaults across **all** repositories in the org that don't define their own.
+- [How we work together](docs/CODE_OF_CONDUCT.md) — collaboration and communication
+- [Contributing & git workflow](docs/CONTRIBUTING.md) — branching, commits, PRs
+- [Full git workflow guide](docs/GIT_WORKFLOW.md) — branch strategy, environments, hotfixes
+- [Security](docs/SECURITY.md) — reporting vulnerabilities, handling secrets
+- [Code owners](docs/CODEOWNERS) — default reviewers
+
+## Templates
+
+These apply automatically across all repos in the org:
+
+- [Pull request template](.github/PULL_REQUEST_TEMPLATE.md)
+- [Bug report](.github/ISSUE_TEMPLATE/bug_report.md)
+- [Feature request](.github/ISSUE_TEMPLATE/feature_request.md)
